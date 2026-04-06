@@ -1,0 +1,165 @@
+====================================================
+   DATA ANALYTICS TRAINING — DAY 1 SUMMARY
+====================================================
+
+DATE: Day 1
+TOPIC: SQL Setup + Window Functions
+------------------------------------------------------
+
+✅ WHAT WE ACCOMPLISHED TODAY
+------------------------------------------------------
+1. Installed PostgreSQL
+2. Installed VS Code + SQLTools Extension
+3. Connected VS Code to PostgreSQL
+4. Created analytics_practice database
+5. Created orders table and inserted data
+6. Learned and practiced Window Functions
+
+
+------------------------------------------------------
+📦 TABLE CREATED
+------------------------------------------------------
+
+CREATE TABLE orders (
+    order_id INT,
+    customer_id VARCHAR(5),
+    amount DECIMAL(10,2),
+    order_date DATE
+);
+
+INSERT INTO orders VALUES
+(1, 'A', 150, '2024-01-05'),
+(2, 'B', 200, '2024-01-06'),
+(3, 'A', 300, '2024-02-10'),
+(4, 'B', 100, '2024-02-15'),
+(5, 'A', 250, '2024-03-01');
+
+
+------------------------------------------------------
+📖 CONCEPT: WINDOW FUNCTIONS
+------------------------------------------------------
+
+Window functions perform calculations across rows
+while keeping all rows visible (unlike GROUP BY).
+
+SYNTAX:
+  function_name() OVER (PARTITION BY column ORDER BY column)
+
+
+1. ROW_NUMBER() — assigns unique row number per group
+--------------------------------------------------
+SELECT 
+    customer_id,
+    order_date,
+    amount,
+    ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS order_num
+FROM orders;
+
+
+2. RANK() — ranks with gaps for ties
+--------------------------------------------------
+SELECT 
+    employee_name,
+    salary,
+    RANK() OVER (ORDER BY salary DESC) AS salary_rank
+FROM employees;
+
+
+3. LAG() — pulls value from a previous row
+--------------------------------------------------
+SELECT 
+    month,
+    revenue,
+    LAG(revenue, 1) OVER (ORDER BY month) AS prev_month_revenue,
+    revenue - LAG(revenue, 1) OVER (ORDER BY month) AS growth
+FROM monthly_sales;
+
+
+------------------------------------------------------
+🛠️ DAY 1 EXERCISE QUERY (FINAL SOLUTION)
+------------------------------------------------------
+
+SELECT 
+    customer_id,
+    order_date,
+    amount,
+    ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS order_num,
+    LAG(amount, 1) OVER (PARTITION BY customer_id ORDER BY order_date) AS prev_amount,
+    amount - LAG(amount, 1) OVER (PARTITION BY customer_id ORDER BY order_date) AS difference
+FROM orders;
+
+
+------------------------------------------------------
+📊 EXPECTED OUTPUT
+------------------------------------------------------
+
+customer_id | order_date  | amount | order_num | prev_amount | difference
+------------|-------------|--------|-----------|-------------|----------
+A           | 2024-01-05  | 150    | 1         | NULL        | NULL
+A           | 2024-02-10  | 300    | 2         | 150         | 150
+A           | 2024-03-01  | 250    | 3         | 300         | -50
+B           | 2024-01-06  | 200    | 1         | NULL        | NULL
+B           | 2024-02-15  | 100    | 2         | 200         | -100
+
+NOTE: NULL on row 1 of each customer is correct —
+no previous order exists for the first order.
+
+
+------------------------------------------------------
+🐛 ERRORS ENCOUNTERED & FIXES
+------------------------------------------------------
+
+ERROR 1: Password authentication failed for user "posrgres"
+FIX: Typo in username — changed to "postgres"
+
+ERROR 2: syntax error at or near "customer_id"
+FIX: Missing comma after ROW_NUMBER() line
+
+ERROR 3: LAG(revineu) — wrong column name + incomplete syntax
+FIX: Changed to LAG(amount, 1) OVER (PARTITION BY customer_id ORDER BY order_date)
+
+
+------------------------------------------------------
+📁 GITHUB SETUP
+------------------------------------------------------
+
+Repo Name   : data-analytics-journey
+Structure:
+  data-analytics-journey/
+  ├── SQL/
+  │   ├── day1_window_functions.sql
+  │   └── ...
+  ├── Python/
+  ├── PowerBI/
+  ├── Projects/
+  └── README.md
+
+Daily Git commands:
+  git add .
+  git commit -m "Day 1 - Window Functions SQL"
+  git push
+
+
+------------------------------------------------------
+📅 UPCOMING TRAINING PLAN
+------------------------------------------------------
+
+Day 2  — SELECT, WHERE, ORDER BY, LIMIT
+Day 3  — GROUP BY, HAVING, Aggregate Functions
+Day 4  — JOINs (INNER, LEFT, RIGHT, FULL)
+Day 5  — Subqueries & CTEs
+Day 6  — CASE WHEN, NULL Handling
+Day 7  — Practice (mix of all basics)
+Day 8  — Window Functions (revisit stronger!)
+
+
+------------------------------------------------------
+💪 MOTIVATIONAL NOTE
+------------------------------------------------------
+
+You set up your full environment from scratch today.
+That is more than most beginners ever do.
+Show up tomorrow and say "Day 2 - let's train"
+and we keep building. You WILL get that job. 🚀
+
+====================================================
